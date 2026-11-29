@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Expirări certificate — MEDTACT</title>
+<style>
+:root { --red: #e4002b; --yellow: #ffd100; --green: #00a859; --navy: #0e2a47; --deep: #081a2e; --mist: #eef3f8; --line: #d6e0ea; --gray: #5e6f82; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: var(--mist); color: var(--navy); padding: 24px 16px 60px; }
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.8rem; margin-bottom: 6px; }
+.sub { color: var(--gray); margin-bottom: 20px; }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+.sum div { background: #fff; border-radius: 14px; padding: 16px; border-top: 6px solid var(--navy); }
+.sum div:nth-child(1) { border-color: var(--red); } .sum div:nth-child(2) { border-color: var(--yellow); } .sum div:nth-child(3) { border-color: var(--green); }
+.sum b { font-size: 2rem; display: block; line-height: 1.1; }
+.sum span { color: var(--gray); font-size: .9rem; }
+.g { background: #fff; border-radius: 14px; margin-bottom: 10px; border-left: 8px solid var(--green); }
+.g.soon { border-color: var(--yellow); } .g.exp { border-color: var(--red); }
+.g summary { list-style: none; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+.g summary::-webkit-details-marker { display: none; }
+.g h2 { font-size: 1.1rem; }
+.g p { color: var(--gray); font-size: .92rem; }
+.badge { font-weight: 800; font-size: .95rem; padding: 6px 12px; border-radius: 99px; background: #e3f6ec; color: #00602f; white-space: nowrap; grid-row: span 2; }
+.soon .badge { background: #fff4c2; color: #6b5200; } .exp .badge { background: #fde8ec; color: #8a0018; }
+.names { padding: 0 18px 16px; }
+.names ol { columns: 2; padding-left: 20px; font-size: .92rem; margin-bottom: 12px; }
+.names li { break-inside: avoid; padding: 1px 0; }
+button { font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 99px; border: 2px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; }
+@media (max-width: 600px) { .sum { grid-template-columns: 1fr; } .names ol { columns: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Expirări certificate</h1>
+  <p class="sub">Grupele de curs, cu data la care expiră certificatele (12 luni de la curs). Sunați firma cu o lună înainte. Numele cursanților nu apar aici, pentru că sunt criptate în registru. Pagina nu are link pe site și nu apare în Google.</p>
+  <div class="sum">
+    <div><b id="n-exp">0</b><span>certificate expirate</span></div>
+    <div><b id="n-soon">0</b><span>expiră în următoarele 60 de zile</span></div>
+    <div><b id="n-ok">0</b><span>valabile peste 60 de zile</span></div>
+  </div>
+  <div id="list">Se încarcă registrul...</div>
+</div>
+<script>
+(function () {
+  function parse(d) { var p = d.split("."); return new Date(+p[2], +p[1] - 1, +p[0]); }
+  function fmt(d) { return d.toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }); }
+  var esc = function (s) { return String(s).replace(/[&<>]/g, ""); };
+  fetch("certificates.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (db) {
+    var groups = {}, azi = new Date(), cnt = { exp: 0, soon: 0, ok: 0 };
+    db.forEach(function (c) { var k = c.data + "|" + c.loc; (groups[k] = groups[k] || []).push(c); });
+    var arr = Object.keys(groups).map(function (k) {
+      var g = groups[k], start = parse(g[0].data), exp = new Date(start); exp.setMonth(exp.getMonth() + 12);
+      var zile = Math.ceil((exp - azi) / 864e5), cls = zile < 0 ? "exp" : zile <= 60 ? "soon" : "ok";
+      cnt[cls] += g.length;
+      return { g: g, start: start, exp: exp, zile: zile, cls: cls };
+    }).sort(function (a, b) { return a.exp - b.exp; });
+    document.getElementById("n-exp").textContent = cnt.exp;
+    document.getElementById("n-soon").textContent = cnt.soon;
+    document.getElementById("n-ok").textContent = cnt.ok;
+    // Numele sunt criptate în registru și nu apar aici. Lista de nume a fiecărei grupe e la Dan.
+    document.getElementById("list").innerHTML = arr.map(function (x) {
+      var badge = x.zile < 0 ? "expirat de " + (-x.zile) + " zile" : "expiră în " + x.zile + " zile";
+      var nr = x.g.map(function (c) { return c.nr; }).filter(function (v) { return v; });
+      var serii = nr.length ? " · certificatele nr. " + Math.min.apply(null, nr) + "–" + Math.max.apply(null, nr) + " din " + (x.g[0].an || "") : "";
+      return '<div class="g ' + x.cls + '"><summary><h2>' + esc(x.g[0].loc) + ", curs din " + fmt(x.start) + '</h2><span class="badge">' + badge +
+        "</span><p>" + x.g.length + " persoane · expiră pe " + fmt(x.exp) + serii + "</p></summary></div>";
+    }).join("");
+  }).catch(function () { document.getElementById("list").textContent = "Registrul nu a putut fi încărcat."; });
+})();
+</script>
+</body>
+</html>

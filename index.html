@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificare certificat MEDTACT</title>
+<meta name="description" content="Verificați online autenticitatea și valabilitatea unui certificat de prim ajutor MEDTACT, după seria de pe document.">
+<link rel="icon" href="https://medtact.ro/assets/favicon.ico">
+<style>
+@font-face { font-family: "Archivo"; src: url("https://medtact.ro/assets/fonts/archivo-latin-ext-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1EFF; }
+@font-face { font-family: "Archivo"; src: url("https://medtact.ro/assets/fonts/archivo-latin-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+:root { --red: #e4002b; --yellow: #ffd100; --green: #00a859; --navy: #0e2a47; --deep: #081a2e; --mist: #eef3f8; --line: #d6e0ea; --gray: #5e6f82; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Archivo", "Segoe UI", Arial, sans-serif; background: var(--deep); color: var(--navy); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--yellow) 0 22px, var(--green) 22px 44px); }
+.logo { background: #fff; border-radius: 12px; padding: 8px 14px; margin: 10px 0 22px; }
+.logo img { height: 44px; display: block; }
+.card { background: #fff; border-radius: 20px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.status { padding: 26px 28px 22px; color: #fff; background: var(--navy); }
+.status h1 { font-size: 1.7rem; font-stretch: 115%; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 12px; }
+.status h1::before { content: ""; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: rgba(255,255,255,.2) center/20px no-repeat; }
+.status p { margin-top: 8px; opacity: .92; font-size: 1rem; }
+.s-ok { background: var(--green); }
+.s-ok h1::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.s-soon { background: var(--yellow); color: var(--navy); }
+.s-soon h1::before { background-color: rgba(14,42,71,.12); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230e2a47' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 6v4l3 2'/%3E%3C/svg%3E"); }
+.s-exp, .s-none { background: var(--red); }
+.s-exp h1::before, .s-none h1::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M10 5v6M10 14.5v.5'/%3E%3C/svg%3E"); }
+.body { padding: 22px 28px 26px; }
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: .98rem; }
+.row:last-child { border-bottom: 0; }
+.row span { color: var(--gray); }
+.row b { text-align: right; }
+.meter { height: 10px; background: var(--mist); border-radius: 99px; overflow: hidden; margin: 18px 0 6px; }
+.meter i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.meter-l { display: flex; justify-content: space-between; font-size: .82rem; color: var(--gray); }
+.acts { display: grid; gap: 10px; margin-top: 20px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 2px solid transparent; font-size: 1rem; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-line { border-color: var(--navy); color: var(--navy); background: #fff; }
+.btn:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+form { display: grid; gap: 10px; }
+label { font-weight: 700; font-size: .95rem; }
+input { width: 100%; font: inherit; font-size: 1.1rem; padding: 14px 16px; border: 2px solid var(--line); border-radius: 10px; color: var(--navy); text-transform: uppercase; letter-spacing: .02em; }
+input::placeholder { text-transform: none; letter-spacing: 0; color: #9aa9b8; }
+.hint { font-size: .88rem; color: var(--gray); }
+.loading { padding: 40px 28px; text-align: center; color: var(--gray); }
+.review { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 18px; text-align: center; }
+.review p { font-size: .95rem; color: var(--gray); margin-bottom: 10px; }
+.review .stars { color: #f5b400; font-size: 1.5rem; letter-spacing: 4px; line-height: 1; margin-bottom: 6px; }
+.btn-google { background: #fff; color: var(--navy); border-color: var(--line); }
+.btn-google:hover { border-color: var(--navy); }
+.promo { max-width: 520px; width: 100%; margin-top: 18px; background: var(--yellow); border-radius: 20px; padding: 22px 26px; display: grid; gap: 6px; }
+.promo h2 { font-size: 1.25rem; font-stretch: 110%; line-height: 1.15; }
+.promo p { font-size: .95rem; }
+.promo a { color: var(--navy); font-weight: 800; }
+.foot { color: #9fb2c6; font-size: .82rem; margin-top: 22px; text-align: center; max-width: 520px; line-height: 1.5; }
+.foot a { color: #fff; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="logo" href="https://medtact.ro"><img src="logo.png" alt="MEDTACT"></a>
+
+<main class="card" aria-live="polite">
+  <div id="loading" class="loading">Caut certificatul...</div>
+
+  <div id="result" hidden>
+    <div class="status" id="st"><h1 id="st-t"></h1><p id="st-p"></p></div>
+    <div class="body">
+      <div id="rows"></div>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="meter-l"><span id="m-from"></span><span id="m-to"></span></div>
+      <div class="acts" id="acts"></div>
+    </div>
+  </div>
+
+  <div id="search" hidden>
+    <div class="status" id="st2"><h1>Verificare certificat</h1><p>Introduceți seria de pe certificat. Rezultatul apare imediat.</p></div>
+    <div class="body">
+      <form id="f">
+        <label for="serie">Seria certificatului</label>
+        <input id="serie" autocomplete="off" placeholder="ex: MT-BLS-2026-0025" required>
+        <button class="btn btn-navy" type="submit">Verifică</button>
+        <p class="hint" id="f-msg">Seria apare pe certificat și începe cu MT-.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<aside class="promo">
+  <h2>Vreți curs de prim ajutor pentru angajații firmei?</h2>
+  <p>Venim la sediu cu manechine și defibrilator de antrenament. <a href="https://medtact.ro/firme.html#calculator">Aflați prețul în 30 de secunde</a> sau sunați la <a href="tel:0790383235">0790 383 235</a>.</p>
+</aside>
+
+<p class="foot">Emis de MEDTACT · Țugui Dan PFA · CUI 53999242 · <a href="https://medtact.ro">medtact.ro</a><br>Certificatele emise nu reprezintă calificare profesională acreditată.</p>
+
+<script>
+(function () {
+  var DB_URL = "certificates.json";
+  var VALID_LUNI = 12;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function parse(d) { var p = String(d).split("."); return new Date(+p[2], +p[1] - 1, +p[0]); }
+  function fmt(d) { return d.toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }); }
+  function plusLuni(d, n) { var x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
+  function titlu(s) { return String(s || "").toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function param(n) { var u = new URL(location.href); return u.searchParams.get(n) || u.searchParams.get(n.toUpperCase()); }
+
+  function ics(c, exp) {
+    var rem = new Date(exp.getTime() - 30 * 864e5);
+    var d = function (x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); };
+    var txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MEDTACT//Certificat//RO", "BEGIN:VEVENT",
+      "UID:" + c.serie + "@medtact.ro", "DTSTAMP:" + d(new Date()) + "T000000Z",
+      "DTSTART;VALUE=DATE:" + d(rem), "DTEND;VALUE=DATE:" + d(new Date(rem.getTime() + 864e5)),
+      "SUMMARY:Certificatul de prim ajutor MEDTACT expiră pe " + fmt(exp),
+      "DESCRIPTION:Seria " + c.serie + ". Programați reîmprospătarea la 0790 383 235 sau pe medtact.ro.",
+      "BEGIN:VALARM", "TRIGGER:PT9H", "ACTION:DISPLAY", "DESCRIPTION:Reînnoire certificat MEDTACT", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    return "data:text/calendar;charset=utf-8," + encodeURIComponent(txt);
+  }
+
+  function arata(c) {
+    var start = parse(c.data), exp = plusLuni(start, VALID_LUNI), azi = new Date();
+    var zile = Math.ceil((exp - azi) / 864e5), cls, t, p;
+    if (zile < 0) { cls = "s-exp"; t = "Certificat autentic, expirat"; p = "A fost valabil până pe " + fmt(exp) + ". Cursul de reîmprospătare îl readuce la zi."; }
+    else if (zile <= 45) { cls = "s-soon"; t = "Certificat valabil, expiră curând"; p = "Mai e valabil " + zile + (zile === 1 ? " zi" : " de zile") + ", până pe " + fmt(exp) + "."; }
+    else { cls = "s-ok"; t = "Certificat valabil"; p = "Valabil până pe " + fmt(exp) + "."; }
+    $("st").className = "status " + cls; $("st-t").textContent = t; $("st-p").textContent = p;
+    var rows = [["Titular", titlu(c.nume)], ["Serie", c.serie], ["Data cursului", fmt(start)], ["Valabil până la", fmt(exp)],
+      ["Locul cursului", c.loc], ["Curs", c.curs || "Prim ajutor de bază BLS-AED, ERC 2025"], ["Trainer", c.trainer || "Dan Țugui"]];
+    $("rows").innerHTML = rows.map(function (r) { return '<div class="row"><span>' + r[0] + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("");
+    var pct = Math.max(0, Math.min(100, (azi - start) / (exp - start) * 100));
+    $("meter").style.width = (100 - pct) + "%";
+    $("meter").style.background = zile < 0 ? "var(--red)" : zile <= 45 ? "#e0a800" : "var(--green)";
+    $("m-from").textContent = fmt(start); $("m-to").textContent = fmt(exp);
+    var renew = "https://medtact.ro/contact.html?tip=reinnoire&serie=" + encodeURIComponent(c.serie), acts = "";
+    if (zile <= 45) acts += '<a class="btn btn-red" href="' + renew + '">Programează reîmprospătarea</a>';
+    if (zile > 0) acts += '<a class="btn ' + (zile <= 45 ? "btn-line" : "btn-navy") + '" download="reamintire-' + esc(c.serie) + '.ics" href="' + ics(c, exp) + '">Adaugă reamintire în calendar</a>';
+    if (zile > 45) acts += '<a class="btn btn-line" href="' + renew + '">Programează reîmprospătarea</a>';
+    acts += '<div class="review"><div class="stars" aria-hidden="true">★★★★★</div><p>V-a ajutat cursul? O recenzie pe Google durează un minut și îi ajută pe alții să găsească un curs bun.</p>' +
+      '<a class="btn btn-google" href="https://g.page/r/CRb8FK2TGa2PEBM/review" target="_blank" rel="noopener">Lasă o recenzie pe Google</a></div>';
+    $("acts").innerHTML = acts;
+    $("loading").hidden = true; $("search").hidden = true; $("result").hidden = false;
+    document.title = t + " — " + c.serie + " — MEDTACT";
+  }
+
+  function negasit(serie) {
+    $("loading").hidden = true; $("result").hidden = true; $("search").hidden = false;
+    var s2 = $("st2"); s2.className = "status s-none";
+    s2.innerHTML = "<h1>Certificat negăsit</h1><p>Seria " + esc(serie) + " nu există în registrul MEDTACT. Verificați caracterele de pe certificat și încercați din nou.</p>";
+    $("serie").value = serie; $("serie").focus();
+  }
+
+  // Numele sunt criptate în registru. Din serie se derivă identificatorul și cheia,
+  // exact ca în tools/registru.py (PBKDF2-SHA256, 150.000 de iterații, AES-GCM).
+  var enc = new TextEncoder();
+  function deriva(serie) {
+    return crypto.subtle.importKey("raw", enc.encode(serie), "PBKDF2", false, ["deriveBits"]).then(function (k) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("medtact-registru-v1"), iterations: 150000 }, k, 384);
+    }).then(function (bits) {
+      var b = new Uint8Array(bits);
+      var id = Array.prototype.map.call(b.slice(0, 16), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      return crypto.subtle.importKey("raw", b.slice(16), "AES-GCM", false, ["decrypt"]).then(function (key) { return { id: id, key: key }; });
+    });
+  }
+  function decripteaza(key, n) {
+    var raw = Uint8Array.from(atob(n), function (ch) { return ch.charCodeAt(0); });
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12)).then(function (pt) {
+      return JSON.parse(new TextDecoder().decode(pt)).nume;
+    });
+  }
+
+  function cauta(serie) {
+    serie = serie.trim().toUpperCase();
+    $("loading").hidden = false; $("search").hidden = true; $("result").hidden = true;
+    Promise.all([fetch(DB_URL + "?t=" + Date.now()).then(function (r) { return r.json(); }), deriva(serie)]).then(function (res) {
+      var db = res[0], d = res[1];
+      var c = db.filter(function (x) { return x.id === d.id || (x.serie && x.serie.toUpperCase() === serie); })[0];
+      try { history.replaceState(null, "", "?serie=" + encodeURIComponent(serie)); } catch (e) {}
+      if (!c) return negasit(serie);
+      if (c.nume) return arata(c);
+      return decripteaza(d.key, c.n).then(function (nume) {
+        arata({ serie: serie, nume: nume, data: c.data, loc: c.loc, curs: c.curs, trainer: c.trainer });
+      });
+    }).catch(function () {
+      $("loading").hidden = true; $("search").hidden = false;
+      $("f-msg").textContent = "Registrul nu a putut fi încărcat. Verificați conexiunea la internet și încercați din nou.";
+    });
+  }
+
+  $("f").addEventListener("submit", function (e) { e.preventDefault(); var v = $("serie").value; if (v.trim()) cauta(v); });
+  var s = param("serie");
+  if (s) cauta(s); else { $("loading").hidden = true; $("search").hidden = false; }
+})();
+</script>
+</body>
+</html>
