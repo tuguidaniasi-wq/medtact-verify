@@ -140,7 +140,9 @@ input::placeholder { text-transform: none; letter-spacing: 0; color: #9aa9b8; }
     if (zile > 0) acts += '<a class="btn ' + (zile <= 45 ? "btn-line" : "btn-navy") + '" download="reamintire-' + esc(c.serie) + '.ics" href="' + ics(c, exp) + '">Adaugă reamintire în calendar</a>';
     if (zile > 45) acts += '<a class="btn btn-line" href="' + renew + '">Programează reîmprospătarea</a>';
     acts += '<div class="review"><div class="stars" aria-hidden="true">★★★★★</div><p>V-a ajutat cursul? O recenzie pe Google durează un minut și îi ajută pe alții să găsească un curs bun.</p>' +
-      '<a class="btn btn-google" href="https://g.page/r/CRb8FK2TGa2PEBM/review" target="_blank" rel="noopener">Lasă o recenzie pe Google</a></div>';
+      '<a class="btn btn-google" href="https://g.page/r/CRb8FK2TGa2PEBM/review" target="_blank" rel="noopener">Lasă o recenzie pe Google</a></div>' +
+      '<div class="review"><p>Știți o firmă care are nevoie de instructajul de prim ajutor? Dacă o recomandați și face cursul, vă reîmprospătați gratuit certificatul.</p>' +
+      '<a class="btn btn-line" href="https://medtact.ro/recomanda.html?serie=' + encodeURIComponent(c.serie) + '">Recomandă un angajator</a></div>';
     $("acts").innerHTML = acts;
     $("loading").hidden = true; $("search").hidden = true; $("result").hidden = false;
     document.title = t + " — " + c.serie + " — MEDTACT";
