@@ -52,7 +52,7 @@ button { font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 99px
     var groups = {}, azi = new Date(), cnt = { exp: 0, soon: 0, ok: 0 };
     db.forEach(function (c) { var k = c.data + "|" + c.loc; (groups[k] = groups[k] || []).push(c); });
     var arr = Object.keys(groups).map(function (k) {
-      var g = groups[k], start = parse(g[0].data), exp = new Date(start); exp.setMonth(exp.getMonth() + 12);
+      var g = groups[k], start = parse(g[0].data), exp = new Date(start); exp.setMonth(exp.getMonth() + 12); exp.setDate(exp.getDate() - 1);
       var zile = Math.ceil((exp - azi) / 864e5), cls = zile < 0 ? "exp" : zile <= 60 ? "soon" : "ok";
       cnt[cls] += g.length;
       return { g: g, start: start, exp: exp, zile: zile, cls: cls };

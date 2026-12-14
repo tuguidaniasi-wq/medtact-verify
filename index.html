@@ -104,7 +104,7 @@ input::placeholder { text-transform: none; letter-spacing: 0; color: #9aa9b8; }
   var esc = function (s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function parse(d) { var p = String(d).split("."); return new Date(+p[2], +p[1] - 1, +p[0]); }
   function fmt(d) { return d.toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }); }
-  function plusLuni(d, n) { var x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
+  function plusLuni(d, n) { var x = new Date(d); x.setMonth(x.getMonth() + n); x.setDate(x.getDate() - 1); return x; }
   function titlu(s) { return String(s || "").toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function param(n) { var u = new URL(location.href); return u.searchParams.get(n) || u.searchParams.get(n.toUpperCase()); }
 
